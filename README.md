@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vapi screening agent on Trigger.dev
 
-## Getting Started
+A candidate opens a web page, types their GitHub username and email, and talks to a Vapi voice assistant. The assistant asks five fixed questions about projects, libraries and languages, and the call ends by itself after 5 minutes. Vapi sends the end-of-call report to a Trigger.dev webhook. A Trigger.dev task lists the candidate's public GitHub repos and starts one child run per claim. In each child run, Claude picks the repos and files to read and gives a verdict: "Verified", "Partly verified" or "Can't verify from public GitHub". The hiring manager gets a claim report email with a link to a decision page. The run waits up to 24 hours for a decision. Approve emails the candidate a booking link. Reject emails feedback from the report and the typed reason. If nobody decides, the run ends and sends nothing.
 
-First, run the development server:
+## Where the pages run
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+The demo page and the decision page run on your own machine. Do not put them on an open public URL: anyone who can open the demo page can spend your Vapi credit.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+If you want the pages on Vercel, keep Vercel Authentication on, so only people logged in to your Vercel team can open them. These steps were tested with Vercel CLI 54.12.2:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Keep the repo's `.vercelignore`. It stops `.env` and `.env.prod` from being uploaded.
+2. Run `vercel link --yes`.
+3. Add the three values the pages need to the production environment, using your prod Trigger.dev secret key:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   vercel env add NEXT_PUBLIC_VAPI_PUBLIC_KEY production --value <value> --yes
+   vercel env add NEXT_PUBLIC_VAPI_ASSISTANT_ID production --value <value> --yes
+   vercel env add TRIGGER_SECRET_KEY production --value <tr_prod_...> --yes
+   ```
 
-## Learn More
+4. Deploy with `vercel deploy --prod --skip-domain --yes`. Without `--skip-domain`, the deploy gets the public `<project>.vercel.app` address, and in our test that address had no login wall.
+5. In the Vercel dashboard, open the project's Settings, then Deployment Protection, and check that Vercel Authentication is on.
+6. Open the URL that the deploy printed in a browser where you are not logged in to Vercel. You should see the Vercel login page.
+7. Set `APP_URL` in `.env.prod` to that URL and upload it with `node --env-file=.env.prod node_modules/tsx/dist/cli.mjs scripts/push-prod-env.ts`. The report emails then link to the decision page on Vercel.
 
-To learn more about Next.js, take a look at the following resources:
+To remove it: `vercel remove <project> --yes`, then set `APP_URL` back to `http://localhost:3000` and upload it again.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Prerequisites
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Node 26
+- A Trigger.dev account
+- A Vapi account. The chat tests need a card on file and one credit purchase, because new pay-as-you-go accounts can't use the Vapi Chat API before that.
+- An Anthropic API key
+- A GitHub fine-grained token with "Public repositories (read-only)" access
+- A Resend account with a verified domain. Without a verified domain, Resend only sends to your own address.
 
-## Deploy on Vercel
+## Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Clone the repo and install:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   git clone <this repo>
+   cd vapi-screening-agent
+   npm install
+   cp .env.example .env
+   ```
+
+2. Log in to Trigger.dev and start the dev worker. Put your project ref and dev secret key (`tr_dev_...`) in `.env` first.
+
+   ```bash
+   npx trigger.dev@4.9.1 login
+   npm run trigger:dev
+   ```
+
+3. In the Trigger.dev dashboard, open the dev environment's Webhooks page and open the `vapi` endpoint. Copy the Webhook URL into `TRIGGER_WEBHOOK_URL`. Click "Generate secret" and copy the value into `VAPI_WEBHOOK_SECRET`.
+4. Fill in the other values in `.env`: the Vapi private and public keys, the Anthropic key, the GitHub token, the Resend key, `EMAIL_FROM`, `HIRING_MANAGER_EMAIL` and `BOOKING_URL`.
+5. Create the Vapi credential, the structured output and the assistant:
+
+   ```bash
+   npm run setup:vapi
+   ```
+
+   On its first run, the script makes an HMAC webhook credential with these settings: `sha256`, the `x-vapi-signature` header, hex encoding, no timestamp, and the payload format `{body}`. Trigger.dev checks the signature over the raw body only, so the payload format must be `{body}`. The script prints `VAPI_CREDENTIAL_ID`, `VAPI_STRUCTURED_OUTPUT_ID` and `NEXT_PUBLIC_VAPI_ASSISTANT_ID`. Copy all three into `.env`. Run the script again: it now prints `Updated assistant ... to send reports to https://...`.
+6. Start the app and open the demo page:
+
+   ```bash
+   npm run dev
+   ```
+
+   Then open `http://localhost:3000`.
+
+## Deploy
+
+1. Deploy the tasks:
+
+   ```bash
+   npm run deploy
+   ```
+
+2. In the Trigger.dev dashboard, copy the prod secret key (`tr_prod_...`) from the API keys page. On the prod Webhooks page, copy the `vapi` endpoint URL and click "Generate secret".
+3. Make `.env.prod` as a copy of `.env`. Set `TRIGGER_SECRET_KEY`, `TRIGGER_WEBHOOK_URL` and `VAPI_WEBHOOK_SECRET` to the prod values, and leave `VAPI_CREDENTIAL_ID` empty.
+4. Upload the task env vars to prod:
+
+   ```bash
+   node --env-file=.env.prod node_modules/tsx/dist/cli.mjs scripts/push-prod-env.ts
+   ```
+
+5. Point the assistant at prod. Because `VAPI_CREDENTIAL_ID` is empty, this also makes the prod credential. Copy the printed ID into `.env.prod`.
+
+   ```bash
+   node --env-file=.env.prod node_modules/tsx/dist/cli.mjs scripts/setup-vapi.ts
+   ```
+
+6. Run the app with the prod secret key:
+
+   ```bash
+   TRIGGER_SECRET_KEY=$(grep ^TRIGGER_SECRET_KEY .env.prod | cut -d= -f2-) npm run dev
+   ```
+
+To go back to dev, run `npm run setup:vapi`. Optional: put the two pages on Vercel behind Vercel Authentication, as described in "Where the pages run".
+
+## Tests
+
+The tests read emails back with `RESEND_TEST_API_KEY`, a full-access Resend key. Live tests make real Vapi calls and spend Vapi credit.
+
+| Layer | Command | Needs |
+| --- | --- | --- |
+| Unit, GitHub mocked | `npm test` | nothing |
+| Replay end to end on dev | `npm run test:e2e` | `npm run trigger:dev` running |
+| Vapi assistant config and chat | `npm run test:chat` | Vapi key, saved assistant |
+| Pages in Playwright | `npm run test:pages` | `npm run trigger:dev` running |
+| Load | `npm run test:load` | `npm run trigger:dev` running |
+| Live voice calls (spends Vapi credit) | `npm run test:live` | `npm run trigger:dev` running |
+| Prod | `node --env-file=.env.prod node_modules/vitest/vitest.mjs run tests/prod` | deployed project, prod keys |
+| Repo hygiene | `npm run test:hygiene` | a commit history |

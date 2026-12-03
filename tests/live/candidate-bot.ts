@@ -57,14 +57,20 @@ const INIT = `(() => {
   Object.setPrototypeOf(window.RTCPeerConnection, RealPC);
   const statsLevel = async () => {
     let max = 0;
+    const conns = []; // for the log when the bot hears nothing: is audio arriving at all?
     for (const pc of pcs) {
       if (pc.connectionState === "closed") continue;
+      let packets = 0;
       const report = await pc.getStats().catch(() => null);
       report?.forEach((s) => {
-        if (s.type === "inbound-rtp" && s.kind === "audio" && typeof s.audioLevel === "number") max = Math.max(max, s.audioLevel);
+        if (s.type === "inbound-rtp" && s.kind === "audio") {
+          packets += s.packetsReceived ?? 0;
+          if (typeof s.audioLevel === "number") max = Math.max(max, s.audioLevel);
+        }
       });
+      conns.push(pc.connectionState + ":" + packets);
     }
-    return max;
+    return { max, conns };
   };
   const meterLevel = () => {
     analyser.getFloatTimeDomainData(samples);
@@ -73,9 +79,9 @@ const INIT = `(() => {
     return Math.sqrt(sum / samples.length);
   };
   window.__assistantLevel = async () => {
-    const stats = await statsLevel();
+    const { max: stats, conns } = await statsLevel();
     const meter = meterLevel();
-    return { level: Math.max(stats, meter), stats, meter, pcs: pcs.length, streams: sources.length, ctx: ctx.state };
+    return { level: Math.max(stats, meter), stats, meter, conns, streams: sources.length, ctx: ctx.state };
   };
   const play = async (b64) => {
     await ctx.resume();
@@ -101,7 +107,7 @@ function speak(lines: string[]): string[] {
   });
 }
 
-type Level = { level: number; stats: number; meter: number; pcs: number; streams: number; ctx: string };
+type Level = { level: number; stats: number; meter: number; conns: string[]; streams: number; ctx: string };
 
 // Waits until the assistant has spoken and then stayed quiet for `silenceMs`.
 // Returns false if the assistant says nothing for `replyMs`.

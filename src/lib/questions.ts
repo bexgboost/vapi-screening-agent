@@ -11,7 +11,7 @@ export const QUESTIONS = [
 
 // One phrase from each question, used by tests to find the question in a transcript.
 export const QUESTION_KEYS = [
-  "one project",
+  "built yourself", // not "one project": the call transcript writes "1 project"
   "libraries or frameworks",
   "main programming language",
   "second project",

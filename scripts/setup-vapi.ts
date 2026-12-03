@@ -35,6 +35,8 @@ if (!credentialId) {
       signatureHeader: "x-vapi-signature",
       signatureEncoding: "hex",
       includeTimestamp: false,
+      // Vapi signs "{timestamp}.{body}" unless told otherwise; Trigger.dev checks the raw body only.
+      payloadFormat: "{body}",
     },
   };
   const res = await fetch("https://api.vapi.ai/credential", {

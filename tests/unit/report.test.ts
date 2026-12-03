@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { candidateEmail, managerEmail, type Report } from "../../src/lib/report";
+import { buildReport } from "../../src/trigger/screen-candidate";
 
 const report: Report = {
   username: "octo-example",
@@ -59,5 +60,17 @@ describe("candidateEmail", () => {
     expect(html).not.toContain("requirements.txt");
     const noReason = candidateEmail({ decision: "reject", reason: "" }, report, "https://cal.com/x");
     expect(noReason.html).not.toContain("Note from the hiring manager");
+  });
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("buildReport", () => {
+  it("U5 explains each reason that nothing was checked", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("[]", { status: 200 })));
+    const claim = { kind: "language" as const, project: "", subject: "Python", quote: "Python." };
+    expect((await buildReport("octo-example", [claim], "t")).skipReason).toBe("octo-example has no public repos.");
+    expect((await buildReport("", [claim], "t")).skipReason).toBe("The candidate did not enter a GitHub username.");
+    expect((await buildReport("bad name!", [claim], "t")).skipReason).toBe('GitHub has no user named "bad name!".');
   });
 });

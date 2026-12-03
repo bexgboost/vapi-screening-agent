@@ -1,4 +1,6 @@
-import { logger, webhook, webhooks } from "@trigger.dev/sdk";
+import { idempotencyKeys, logger, webhook, webhooks } from "@trigger.dev/sdk";
+import { parseCallReport } from "../lib/call-report";
+import { screenCandidate } from "./screen-candidate";
 
 type VapiEvent = { message: { type: string } };
 
@@ -9,6 +11,14 @@ export const onCallEnd = webhook({
   endpoint: vapi,
   filter: "event.message.type == 'end-of-call-report'",
   onEvent: async ({ event }) => {
-    logger.info("end-of-call-report", { event });
+    const input = parseCallReport(event);
+    if (!input) {
+      logger.warn("Delivery is not a usable end-of-call report");
+      return;
+    }
+    await screenCandidate.trigger(input, {
+      idempotencyKey: await idempotencyKeys.create(input.callId, { scope: "global" }),
+      tags: [`call_${input.callId}`],
+    });
   },
 });

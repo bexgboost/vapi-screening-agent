@@ -109,6 +109,8 @@ export function makeRepoAccess(username: string, repos: Repo[], fetched: Fetched
     async readFile(repoName: string, path: string) {
       const repo = findRepo(repos, repoName);
       if (!repo) return { error: NOT_PUBLIC };
+      // fetch resolves "." and ".." in the URL, so such a path would leave this repo.
+      if (path.split("/").some((s) => s === "." || s === ".." || s === "")) return { error: "File not found." };
       const content = await fileContent(username, repo, path);
       if (content === null) return { error: "File not found." };
       fetched.set(`${repo.name}/${path}`, content);

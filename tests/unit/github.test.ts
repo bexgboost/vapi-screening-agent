@@ -53,6 +53,18 @@ describe("makeRepoAccess", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("U4 refuses paths that climb out of the repo and never calls GitHub for them", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const fetched = new Map<string, string>();
+    const access = makeRepoAccess("octo-example", repos, fetched);
+    for (const path of ["../other/contents/package.json", "src/../../x", "./package.json", "src//x"]) {
+      expect(await access.readFile("price-tracker", path)).toEqual({ error: "File not found." });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetched.size).toBe(0);
+  });
+
   it("U4 records every file it reads", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("requests==2.32.0\n", { status: 200 })));
     const fetched = new Map<string, string>();

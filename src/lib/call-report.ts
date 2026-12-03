@@ -37,3 +37,33 @@ export const Claim = z.object({
   quote: z.string(),
 });
 export type Claim = z.infer<typeof Claim>;
+
+const ReportEvent = z.object({
+  message: z.object({
+    type: z.literal("end-of-call-report"),
+    call: z.object({ id: z.string() }),
+    artifact: z
+      .object({
+        variableValues: z.record(z.string(), z.unknown()).optional(),
+        structuredOutputs: z.record(z.string(), z.object({ name: z.string(), result: z.unknown() })).optional(),
+      })
+      .optional(),
+  }),
+});
+
+export type CallReport = { callId: string; githubUsername: string; candidateEmail: string; claims: Claim[] };
+
+export function parseCallReport(event: unknown): CallReport | null {
+  const parsed = ReportEvent.safeParse(event);
+  if (!parsed.success) return null;
+  const { call, artifact } = parsed.data.message;
+  const vars = artifact?.variableValues ?? {};
+  const output = Object.values(artifact?.structuredOutputs ?? {}).find((o) => o.name === CLAIMS_OUTPUT_NAME);
+  const claims = z.array(Claim).safeParse(output?.result);
+  return {
+    callId: call.id,
+    githubUsername: String(vars.githubUsername ?? "").trim(),
+    candidateEmail: String(vars.candidateEmail ?? "").trim(),
+    claims: claims.success ? claims.data : [],
+  };
+}

@@ -113,6 +113,7 @@ async function assistantTurnEnds(page: Page, timeoutMs: number, replyMs: number,
   while (Date.now() - start < timeoutMs) {
     last = await page.evaluate(() => (window as unknown as { __assistantLevel: () => Promise<Level> }).__assistantLevel());
     if (last.level > 0.01) {
+      if (!heard) console.log(`[bot] assistant heard: ${JSON.stringify(last)}`);
       heard = true;
       quietSince = 0;
     } else if (heard) {

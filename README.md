@@ -113,3 +113,7 @@ The tests read emails back with `RESEND_TEST_API_KEY`, a full-access Resend key.
 | Live voice calls (spends Vapi credit) | `npm run test:live` | `npm run trigger:dev` running, macOS (the test bot speaks with `say`) |
 | Prod | `npm run test:prod` | deployed project, prod keys |
 | Repo hygiene | `npm run test:hygiene` | a commit history |
+
+## Limits
+
+For a project claim, the code checks only that the cited repo is the candidate's own repo and not a fork. It does not check that the repo is the project the candidate named. That part depends on the model, so a note in the README of an unrelated repo could mislead it. The same is true for a language claim that names a project. The hiring manager should open the evidence link before a decision.

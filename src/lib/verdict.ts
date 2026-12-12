@@ -12,8 +12,12 @@ const DEPENDENCY_FILE =
   /(^|\/)(package\.json|requirements[\w.-]*\.txt|pyproject\.toml|Pipfile|setup\.py|setup\.cfg|environment\.ya?ml|Cargo\.toml|go\.mod|Gemfile|pom\.xml|build\.gradle(\.kts)?|composer\.json)$/i;
 const PROSE_FILE = /(^|\/)readme[^/]*$|\.(md|mdx|rst|ipynb|txt)$/i;
 
-const normalize = (s: string) => s.toLowerCase().replace(/[\s_]+/g, "-");
-const mentions = (text: string, name: string) => normalize(text).includes(normalize(name));
+// A call transcript can split a name ("lang graph", "fire crawl"), so only letters and digits count.
+const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+const mentions = (text: string, name: string) => {
+  const wanted = normalize(name);
+  return wanted !== "" && text.split("\n").some((line) => normalize(line).includes(wanted));
+};
 const importsIt = (content: string, name: string) =>
   content.split("\n").some((line) => /^\s*(import\s|from\s)|require\(/.test(line) && mentions(line, name));
 

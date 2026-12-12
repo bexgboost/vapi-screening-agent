@@ -59,6 +59,21 @@ describe("checkEvidence", () => {
     expect(r.note).toBe("The agent cited scraper/README.md, which is not a source file.");
   });
 
+  it("V12 matches a library name that the call transcript split into words", () => {
+    const req = ctx({ "scraper/requirements.txt": "langgraph==0.4\nfirecrawl-py==1.0\n" });
+    expect(checkEvidence(lib("lang graph"), mv("Verified", "scraper", "requirements.txt"), req).verdict).toBe("Verified");
+    expect(checkEvidence(lib("fire crawl"), mv("Verified", "scraper", "requirements.txt"), req).verdict).toBe("Verified");
+    const src = ctx({ "scraper/agent.py": "import os\nfrom langgraph.graph import StateGraph\n" });
+    expect(checkEvidence(lib("Lang-Graph"), mv("Verified", "scraper", "agent.py"), src).verdict).toBe("Verified");
+  });
+
+  it("V13 still lowers a library that the file does not list, a name split over two lines, and a name with no letters", () => {
+    const req = ctx({ "scraper/requirements.txt": "lang\ngraph\nrequests==2.32\n" });
+    expect(checkEvidence(lib("Django"), mv("Verified", "scraper", "requirements.txt"), req).verdict).toBe("Partly verified");
+    expect(checkEvidence(lib("lang graph"), mv("Verified", "scraper", "requirements.txt"), req).verdict).toBe("Partly verified");
+    expect(checkEvidence(lib("++"), mv("Verified", "scraper", "requirements.txt"), req).verdict).toBe("Partly verified");
+  });
+
   it("V10 checks a language claim with no project against the language most own repos use", () => {
     const many: Repo[] = [
       ...repos,

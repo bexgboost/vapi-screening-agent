@@ -36,6 +36,10 @@ test("LV1 a browser call ends in a claim report and an approval email", async ()
 test("LV2 a candidate who never stops talking is cut off at 5 minutes", async () => {
   const { callId, seconds } = await botCall({ email: `delivered+nonstop-${randomUUID().slice(0, 8)}@resend.dev`, nonstop: MONOLOGUE, maxMs: 360_000 });
   expect(seconds).toBeLessThanOrEqual(310);
-  const call = await vapi.calls.get({ id: callId });
+  // Vapi sets the ended reason a few seconds after the page shows "Call ended".
+  const call = await until("the ended call", async () => {
+    const c = await vapi.calls.get({ id: callId });
+    return c.status === "ended" ? c : undefined;
+  });
   expect(call.endedReason).toBe("exceeded-max-duration");
 });

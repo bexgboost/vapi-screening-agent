@@ -48,7 +48,7 @@ To remove it: `vercel remove <project> --yes`, then set `APP_URL` back to `http:
 2. Log in to Trigger.dev and start the dev worker. Put your project ref and dev secret key (`tr_dev_...`) in `.env` first.
 
    ```bash
-   npx trigger.dev@4.9.1 login
+   npx trigger.dev@4.9.7 login
    npm run trigger:dev
    ```
 

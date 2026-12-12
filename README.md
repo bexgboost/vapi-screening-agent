@@ -107,9 +107,9 @@ The tests read emails back with `RESEND_TEST_API_KEY`, a full-access Resend key.
 | --- | --- | --- |
 | Unit, GitHub mocked | `npm test` | nothing |
 | Replay end to end on dev | `npm run test:e2e` | `npm run trigger:dev` running |
-| Vapi assistant config and chat | `npm run test:chat` | Vapi key, saved assistant |
+| Vapi assistant config and chat | `npm run test:chat` | Vapi key, saved assistant, `RESEND_TEST_API_KEY` |
 | Pages in Playwright | `npm run test:pages` | `npm run trigger:dev` running |
 | Load | `npm run test:load` | `npm run trigger:dev` running |
-| Live voice calls (spends Vapi credit) | `npm run test:live` | `npm run trigger:dev` running |
-| Prod | `node --env-file=.env.prod node_modules/vitest/vitest.mjs run tests/prod` | deployed project, prod keys |
+| Live voice calls (spends Vapi credit) | `npm run test:live` | `npm run trigger:dev` running, macOS (the test bot speaks with `say`) |
+| Prod | `npm run test:prod` | deployed project, prod keys |
 | Repo hygiene | `npm run test:hygiene` | a commit history |

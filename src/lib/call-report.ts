@@ -64,6 +64,6 @@ export function parseCallReport(event: unknown): CallReport | null {
     callId: call.id,
     githubUsername: String(vars.githubUsername ?? "").trim(),
     candidateEmail: String(vars.candidateEmail ?? "").trim(),
-    claims: claims.success ? claims.data : [],
+    claims: claims.success ? claims.data.filter((c) => c.subject.trim() !== "") : [],
   };
 }

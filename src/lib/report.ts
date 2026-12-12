@@ -49,7 +49,7 @@ ${report.skipReason ? `<p style="margin:0 0 16px;padding:12px 16px;background:#F
 ${report.claims.map(claimCard).join("\n")}
 <div style="margin-top:20px;padding-top:18px;border-top:1px solid #DCE3EA">
 <a href="${esc(decisionUrl)}" style="display:inline-block;background:#1E5AA8;color:#FFFFFF;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px">Open the decision page</a>
-<p style="margin:10px 0 0;font-size:14px;color:#5A6672">The decision expires in 24 hours. The page runs on your own machine.</p>
+<p style="margin:10px 0 0;font-size:14px;color:#5A6672">The decision expires in 24 hours.</p>
 </div>
 </div>`;
   return { subject: `Claim report: ${who}`, html };

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { wait } from "@trigger.dev/sdk";
 import type { Decision } from "@/lib/report";
 import { BrandHeader } from "../../brand-header";
@@ -20,6 +21,8 @@ export default function DecidePage({ params }: { params: Promise<{ tokenId: stri
 
 async function DecisionView({ params }: { params: Promise<{ tokenId: string }> }) {
   const { tokenId } = await params;
+  // The SDK reads the clock, so the lookup must run at request time, not in the prerender.
+  await connection();
   const token = await wait.retrieveToken<Decision>(tokenId).catch(() => null);
 
   if (!token) return <h1 style={{ fontSize: 34 }}>Decision not found.</h1>;
@@ -36,7 +39,7 @@ async function DecisionView({ params }: { params: Promise<{ tokenId: string }> }
     return (
       <>
         <h1 style={{ fontSize: 34 }}>Decision already made: {made}</h1>
-        <p className="text">The candidate has been emailed. Nothing on this page can change the decision now.</p>
+        <p className="text">The candidate gets one email. Nothing on this page can change the decision now.</p>
       </>
     );
   }

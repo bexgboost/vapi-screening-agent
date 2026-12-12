@@ -18,6 +18,13 @@ describe("parseCallReport", () => {
     });
   });
 
+  it("P3 drops a claim with an empty subject and keeps the others", () => {
+    const event = fixture();
+    const key = Object.keys(event.message.artifact.structuredOutputs)[0];
+    event.message.artifact.structuredOutputs[key].result = [{ ...claim, subject: " " }, claim];
+    expect(parseCallReport(event)?.claims).toEqual([claim]);
+  });
+
   it("P2 returns no claims when the structured output is missing or malformed", () => {
     const missing = fixture();
     missing.message.artifact.structuredOutputs = {};

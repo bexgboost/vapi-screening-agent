@@ -14,7 +14,7 @@
     "test:e2e": "vitest run tests/e2e",
     "test:chat": "vitest run tests/chat",
     "test:load": "vitest run tests/load",
-    "test:prod": "vitest run tests/prod",
+    "test:prod": "node --env-file=.env.prod node_modules/vitest/vitest.mjs run tests/prod",
     "test:hygiene": "vitest run tests/hygiene",
     "test:pages": "playwright test tests/pages",
     "test:live": "playwright test tests/live"

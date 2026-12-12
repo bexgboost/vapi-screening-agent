@@ -36,9 +36,10 @@ function strongEvidence(claim: Claim, repo: Repo, repos: Repo[], path: string, c
   }
   if (claim.kind === "language") {
     const lang = claim.subject.toLowerCase();
-    if (repo.language?.toLowerCase() !== lang || PROSE_FILE.test(path)) {
+    if (repo.language?.toLowerCase() !== lang) {
       return `The agent found ${repo.name}, but its main language on GitHub is ${repo.language ?? "not set"}, not ${claim.subject}.`;
     }
+    if (PROSE_FILE.test(path)) return `The agent cited ${repo.name}/${path}, which is not a source file.`;
     if (claim.project) return null;
     const top = topLanguage(repos);
     if (top === lang) return null;

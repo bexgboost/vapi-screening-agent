@@ -52,6 +52,13 @@ describe("checkEvidence", () => {
     expect(r.note).toContain("Python");
   });
 
+  it("V11 lowers a language claim that cites a prose file, with a note that names the file", () => {
+    const claim: Claim = { kind: "language", project: "scraper", subject: "Python", quote: "My scraper is written in Python." };
+    const r = checkEvidence(claim, mv("Verified", "scraper", "README.md"), ctx({ "scraper/README.md": "A Python scraper." }));
+    expect(r.verdict).toBe("Partly verified");
+    expect(r.note).toBe("The agent cited scraper/README.md, which is not a source file.");
+  });
+
   it("V10 checks a language claim with no project against the language most own repos use", () => {
     const many: Repo[] = [
       ...repos,

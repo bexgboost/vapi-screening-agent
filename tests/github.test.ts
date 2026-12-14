@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { listPublicRepos, makeRepoAccess } from "../../src/lib/github";
+import { listPublicRepos, makeRepoAccess } from "../src/lib/github";
 
 afterEach(() => vi.unstubAllGlobals());
 

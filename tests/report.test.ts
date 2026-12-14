@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { Claim } from "../../src/lib/call-report";
-import { candidateEmail, managerEmail, type Report } from "../../src/lib/report";
-import { buildReport } from "../../src/trigger/screen-candidate";
+import type { Claim } from "../src/lib/call-report";
+import { candidateEmail, managerEmail, type Report } from "../src/lib/report";
+import { buildReport } from "../src/trigger/screen-candidate";
 
 afterEach(() => vi.unstubAllGlobals());
 

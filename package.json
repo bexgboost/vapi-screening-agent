@@ -11,7 +11,7 @@
     "deploy": "trigger deploy",
     "setup:vapi": "tsx --env-file=.env scripts/setup-vapi.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/unit"
+    "test": "vitest run tests"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.113",

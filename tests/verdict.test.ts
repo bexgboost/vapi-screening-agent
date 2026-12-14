@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import type { Claim } from "../../src/lib/call-report";
-import type { Repo } from "../../src/lib/github";
-import { CANT, checkEvidence, failedClaim, type Verdict } from "../../src/lib/verdict";
+import type { Claim } from "../src/lib/call-report";
+import type { Repo } from "../src/lib/github";
+import { CANT, checkEvidence, failedClaim, type Verdict } from "../src/lib/verdict";
 
 const repo = (name: string, language: string, fork = false): Repo => ({ name, description: null, language, stars: 0, fork, defaultBranch: "main" });
 // TypeScript is the main language of most own repos. The fork does not count.

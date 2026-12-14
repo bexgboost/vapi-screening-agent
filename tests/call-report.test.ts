@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { parseCallReport } from "../../src/lib/call-report";
+import { parseCallReport } from "../src/lib/call-report";
 
 const claim = { kind: "language", project: "", subject: "Python", quote: "I mostly write Python." };
 

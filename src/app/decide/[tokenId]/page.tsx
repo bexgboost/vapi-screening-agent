@@ -5,7 +5,6 @@ import type { Decision } from "@/lib/report";
 import { BrandHeader } from "../../brand-header";
 import { decide } from "./actions";
 
-// cacheComponents is on, so the token lookup runs at request time inside <Suspense>.
 export default function DecidePage({ params }: { params: Promise<{ tokenId: string }> }) {
   return (
     <>
@@ -21,7 +20,7 @@ export default function DecidePage({ params }: { params: Promise<{ tokenId: stri
 
 async function DecisionView({ params }: { params: Promise<{ tokenId: string }> }) {
   const { tokenId } = await params;
-  // The SDK reads the clock, so the lookup must run at request time, not in the prerender.
+  // cacheComponents is on and the SDK reads the clock, so the lookup must run at request time inside <Suspense>, not in the prerender.
   await connection();
   const token = await wait.retrieveToken<Decision>(tokenId).catch(() => null);
 

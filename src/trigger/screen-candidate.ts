@@ -1,9 +1,10 @@
 import { logger, metadata, schemaTask, wait } from "@trigger.dev/sdk";
 import { z } from "zod";
 import { CallReport, type Claim } from "../lib/call-report";
+import { sendEmail } from "../lib/email";
 import { env } from "../lib/env";
 import { isValidUsername, listPublicRepos } from "../lib/github";
-import { candidateEmail, managerEmail, sendEmail, type Decision, type Report } from "../lib/report";
+import { candidateEmail, managerEmail, type Decision, type Report } from "../lib/report";
 import { failedClaim } from "../lib/verdict";
 import { checkClaim } from "./check-claim";
 

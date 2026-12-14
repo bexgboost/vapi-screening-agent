@@ -33,7 +33,15 @@ async function gh(path: string, accept = "application/vnd.github+json"): Promise
   return res;
 }
 
-type ApiRepo = Pick<Repo, "name" | "description" | "language" | "fork"> & { stargazers_count: number; private: boolean; default_branch: string };
+type ApiRepo = {
+  name: string;
+  description: string | null;
+  language: string | null;
+  stargazers_count: number;
+  fork: boolean;
+  private: boolean;
+  default_branch: string;
+};
 
 export async function listPublicRepos(username: string): Promise<Repo[] | null> {
   const repos: Repo[] = [];
@@ -42,7 +50,14 @@ export async function listPublicRepos(username: string): Promise<Repo[] | null> 
     if (!res) return null;
     const batch = (await res.json()) as ApiRepo[];
     for (const r of batch.filter((repo) => !repo.private)) {
-      repos.push({ name: r.name, description: r.description, language: r.language, stars: r.stargazers_count, fork: r.fork, defaultBranch: r.default_branch });
+      repos.push({
+        name: r.name,
+        description: r.description,
+        language: r.language,
+        stars: r.stargazers_count,
+        fork: r.fork,
+        defaultBranch: r.default_branch,
+      });
     }
     if (batch.length < 100) return repos;
   }

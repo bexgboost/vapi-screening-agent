@@ -16,7 +16,7 @@ export const Claim = z.object({
 });
 export type Claim = z.infer<typeof Claim>;
 
-// The OpenAPI 3.0 target writes no "$schema" or "additionalProperties" keys, only the plain shape that Vapi takes.
+// openapi-3.0 drops "$schema" and io: "input" drops "additionalProperties", which leaves the plain shape that Vapi takes.
 export const claimsJsonSchema = z.toJSONSchema(z.array(Claim), { io: "input", target: "openapi-3.0" }) as Vapi.JsonSchema;
 
 const ReportEvent = z.object({
@@ -32,7 +32,12 @@ const ReportEvent = z.object({
   }),
 });
 
-export const CallReport = z.object({ callId: z.string(), githubUsername: z.string(), candidateEmail: z.string(), claims: z.array(Claim) });
+export const CallReport = z.object({
+  callId: z.string(),
+  githubUsername: z.string(),
+  candidateEmail: z.string(),
+  claims: z.array(Claim),
+});
 export type CallReport = z.infer<typeof CallReport>;
 
 export function parseCallReport(event: unknown): CallReport | null {

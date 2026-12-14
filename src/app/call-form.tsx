@@ -50,11 +50,7 @@ export function CallForm() {
       <div className="card">
         <p role="status" className="status">Call ended. Thanks!</p>
         <p className="text">We check your answers against your public GitHub and email you.</p>
-        {callId && (
-          <p className="hint">
-            Call reference: <span data-testid="call-id">{callId}</span>
-          </p>
-        )}
+        {callId && <p className="hint">Call reference: {callId}</p>}
       </div>
     );
   }

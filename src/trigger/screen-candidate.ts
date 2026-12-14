@@ -1,17 +1,11 @@
 import { logger, metadata, schemaTask, wait } from "@trigger.dev/sdk";
 import { z } from "zod";
-import { Claim } from "../lib/call-report";
-import { sendEmail } from "../lib/email";
+import { CallReport, type Claim } from "../lib/call-report";
+import { env } from "../lib/env";
 import { isValidUsername, listPublicRepos } from "../lib/github";
-import { candidateEmail, managerEmail, type Decision, type Report } from "../lib/report";
+import { candidateEmail, managerEmail, sendEmail, type Decision, type Report } from "../lib/report";
 import { failedClaim } from "../lib/verdict";
 import { checkClaim } from "./check-claim";
-
-function env(name: string): string {
-  const value = process.env[name];
-  if (!value) throw new Error(`Missing env var ${name}`);
-  return value;
-}
 
 export async function buildReport(username: string, claims: Claim[], tag: string): Promise<Report> {
   const empty = { username, profileUrl: null, repoCount: 0, claims: [] };
@@ -30,15 +24,10 @@ export async function buildReport(username: string, claims: Claim[], tag: string
 
 export const screenCandidate = schemaTask({
   id: "screen-candidate",
-  schema: z.object({
-    callId: z.string(),
-    githubUsername: z.string(),
-    candidateEmail: z.string(),
-    claims: z.array(Claim),
+  schema: CallReport.extend({
     // Only tests set this. The webhook path always uses 24 hours.
     decisionTimeout: z.string().default("24h"),
   }),
-  maxDuration: 900,
   run: async ({ callId, githubUsername, candidateEmail: candidateAddress, claims, decisionTimeout }) => {
     const tag = `call_${callId}`;
     const report = await buildReport(githubUsername, claims, tag);

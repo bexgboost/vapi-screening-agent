@@ -1,14 +1,9 @@
 import { VapiClient, type Vapi } from "@vapi-ai/server-sdk";
 import { CLAIMS_DESCRIPTION, CLAIMS_OUTPUT_NAME, claimsJsonSchema } from "../src/lib/call-report";
+import { env } from "../src/lib/env";
 import { COMPANY, END_CALL_PHRASE, FIRST_MESSAGE, MAX_CALL_SECONDS, systemPrompt } from "../src/lib/questions";
 
-function need(name: string): string {
-  const value = process.env[name];
-  if (!value) throw new Error(`Set ${name} in .env`);
-  return value;
-}
-
-const vapi = new VapiClient({ token: need("VAPI_PRIVATE_KEY") });
+const vapi = new VapiClient({ token: env("VAPI_PRIVATE_KEY") });
 
 let outputId = process.env.VAPI_STRUCTURED_OUTPUT_ID;
 if (!outputId) {
@@ -30,7 +25,7 @@ if (!credentialId) {
     name: `${COMPANY} webhook signature`,
     authenticationPlan: {
       type: "hmac",
-      secretKey: need("VAPI_WEBHOOK_SECRET"),
+      secretKey: env("VAPI_WEBHOOK_SECRET"),
       algorithm: "sha256",
       signatureHeader: "x-vapi-signature",
       signatureEncoding: "hex",
@@ -41,7 +36,7 @@ if (!credentialId) {
   };
   const res = await fetch("https://api.vapi.ai/credential", {
     method: "POST",
-    headers: { Authorization: `Bearer ${need("VAPI_PRIVATE_KEY")}`, "content-type": "application/json" },
+    headers: { Authorization: `Bearer ${env("VAPI_PRIVATE_KEY")}`, "content-type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`Creating the Vapi credential failed with ${res.status}: ${await res.text()}`);
@@ -59,7 +54,7 @@ const config = {
   },
   maxDurationSeconds: MAX_CALL_SECONDS,
   endCallPhrases: [END_CALL_PHRASE],
-  server: { url: need("TRIGGER_WEBHOOK_URL"), credentialId },
+  server: { url: env("TRIGGER_WEBHOOK_URL"), credentialId },
   serverMessages: ["end-of-call-report" as const],
   artifactPlan: { structuredOutputIds: [outputId] },
 };

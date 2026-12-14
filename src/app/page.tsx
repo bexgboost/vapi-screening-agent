@@ -7,7 +7,7 @@ export default function Home() {
       <BrandHeader where="Candidate" />
       <main className="narrow">
         <h1 style={{ fontSize: 32 }}>Screening call</h1>
-        <p className="text">Answer five short questions about projects on your public GitHub. The call runs in this browser tab, so you need a microphone. The call ends by itself after 5 minutes.</p>
+        <p className="text">Answer five short questions about projects on your public GitHub. The call runs in this browser tab, so you need a microphone. It ends by itself after 5 minutes.</p>
         <CallForm />
       </main>
     </>

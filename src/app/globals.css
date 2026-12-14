@@ -4,7 +4,6 @@
   --muted: #5a6672;
   --line: #dce3ea;
   --field: #b9c3ce;
-  --panel: #f3f6f9;
   --accent: #1e5aa8;
   --accent-dark: #174a8c;
 }
@@ -17,11 +16,7 @@ a:hover { color: var(--accent-dark); }
 .header { border-bottom: 1px solid var(--line); padding: 16px 32px; display: flex; align-items: center; gap: 12px; }
 .brand { font-family: "Space Grotesk", Inter, sans-serif; font-weight: 600; font-size: 18px; }
 .where { margin-left: auto; font-size: 14px; color: var(--muted); }
-.main { max-width: 1080px; margin: 0 auto; padding: 56px 32px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
 .narrow { max-width: 640px; margin: 0 auto; padding: 64px 32px; display: flex; flex-direction: column; gap: 20px; }
-.col { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
-.aside { flex: 1 1 300px; min-width: 0; background: var(--panel); border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
-.lead { font-size: 18px; color: var(--text); max-width: 520px; }
 .text { color: var(--text); }
 .hint { font-size: 14px; color: var(--muted); }
 .form { display: flex; flex-direction: column; gap: 18px; max-width: 420px; }

@@ -45,14 +45,14 @@ To remove it: `vercel remove <project> --yes`, then set `APP_URL` back to `http:
    cp .env.example .env
    ```
 
-2. Log in to Trigger.dev and start the dev worker. Put your project ref and dev secret key (`tr_dev_...`) in `.env` first.
+2. Log in to Trigger.dev and start the dev worker. Put your project ref and a dev API key in `.env` first. Create the key on the dev environment's "API keys" page with "Waitpoints only" access. Skip the setup steps on a new project's page: this repo already has a `trigger.config.ts`.
 
    ```bash
    npx trigger.dev@4.9.7 login
    npm run trigger:dev
    ```
 
-3. In the Trigger.dev dashboard, open the dev environment's Webhooks page and open the `vapi` endpoint. Copy the Webhook URL into `TRIGGER_WEBHOOK_URL`. Click "Generate secret" and copy the value into `VAPI_WEBHOOK_SECRET`.
+3. In the Trigger.dev dashboard, open the dev environment's Webhooks page and open the `vapi` endpoint. Copy the Webhook URL into `TRIGGER_WEBHOOK_URL`. Click "Generate secret" and paste the value into `VAPI_WEBHOOK_SECRET` right away: the dashboard shows it only once.
 4. Fill in the other values in `.env`: the Vapi private and public keys, the Anthropic key, the GitHub token, the Resend key, `EMAIL_FROM`, `HIRING_MANAGER_EMAIL` and `BOOKING_URL`.
 5. Create the Vapi credential, the structured output and the assistant:
 
@@ -67,7 +67,7 @@ To remove it: `vercel remove <project> --yes`, then set `APP_URL` back to `http:
    npm run dev
    ```
 
-   Then open `http://localhost:3000`.
+   Then open `http://localhost:3000` in Chrome.
 
 ## Deploy
 
@@ -77,8 +77,13 @@ To remove it: `vercel remove <project> --yes`, then set `APP_URL` back to `http:
    npm run deploy
    ```
 
-2. In the Trigger.dev dashboard, copy the prod secret key (`tr_prod_...`) from the API keys page. On the prod Webhooks page, copy the `vapi` endpoint URL and click "Generate secret".
-3. Make `.env.prod` as a copy of `.env`. Set `TRIGGER_SECRET_KEY`, `TRIGGER_WEBHOOK_URL` and `VAPI_WEBHOOK_SECRET` to the prod values, and leave `VAPI_CREDENTIAL_ID` empty.
+2. In the Trigger.dev dashboard, switch to the prod environment. Create an API key that can write environment variables and complete wait tokens. On the prod Webhooks page, copy the `vapi` endpoint URL.
+3. Make `.env.prod` as a copy of `.env`. Set `TRIGGER_SECRET_KEY` and `TRIGGER_WEBHOOK_URL` to the prod values, delete the `VAPI_WEBHOOK_SECRET` line and leave `VAPI_CREDENTIAL_ID` empty. Then generate the prod signing secret. The CLI saves it into `.env.prod` without printing it:
+
+   ```bash
+   npx trigger.dev@4.9.7 webhooks generate-secret vapi -e prod -p <your project ref> --to-env VAPI_WEBHOOK_SECRET --to-file .env.prod
+   ```
+
 4. Upload the task env vars to prod:
 
    ```bash
@@ -94,7 +99,7 @@ To remove it: `vercel remove <project> --yes`, then set `APP_URL` back to `http:
 6. Run the app with the prod secret key:
 
    ```bash
-   TRIGGER_SECRET_KEY=$(grep ^TRIGGER_SECRET_KEY .env.prod | cut -d= -f2-) npm run dev
+   TRIGGER_SECRET_KEY=$(grep ^TRIGGER_SECRET_KEY= .env.prod | tail -1 | cut -d= -f2-) npm run dev
    ```
 
 To go back to dev, run `npm run setup:vapi`. Optional: put the two pages on Vercel behind Vercel Authentication, as described in "Where the pages run".

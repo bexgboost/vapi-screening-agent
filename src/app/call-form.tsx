@@ -18,6 +18,11 @@ export function CallForm() {
     vapiRef.current = vapi;
     vapi.on("call-start", () => setPhase("live"));
     vapi.on("call-end", () => setPhase("ended"));
+    // Leave as soon as Vapi says the call is over. If the page waits, Vapi removes it
+    // from the call, and the SDK logs that as a console error.
+    vapi.on("message", (m) => {
+      if (m.type === "status-update" && m.status === "ended") vapi.end();
+    });
     vapi.on("error", () => setPhase((p) => (p === "connecting" ? "error" : p)));
     setPhase("connecting");
     const call = await vapi.start(process.env.NEXT_PUBLIC_VAPI_ASSISTANT_ID!, {

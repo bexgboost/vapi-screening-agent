@@ -5,7 +5,7 @@ import { anthropic } from "@ai-sdk/anthropic";
 import { z } from "zod";
 import { Claim } from "../lib/call-report";
 import { makeRepoAccess, RepoSchema, type Fetched } from "../lib/github";
-import { checkEvidence, VERDICTS, type CheckedClaim } from "../lib/verdict";
+import { checkEvidence, ModelVerdict, type CheckedClaim } from "../lib/verdict";
 
 registerTelemetry(new OpenTelemetry());
 
@@ -60,14 +60,7 @@ export const checkClaim = schemaTask({
         }),
       },
       stopWhen: stepCountIs(15),
-      output: Output.object({
-        schema: z.object({
-          verdict: z.enum(VERDICTS),
-          repo: z.string().nullable(),
-          path: z.string().nullable(),
-          summary: z.string(),
-        }),
-      }),
+      output: Output.object({ schema: ModelVerdict }),
     });
     const toolCalls = result.steps.flatMap((s) => s.toolCalls.map((c) => `${c.toolName} ${JSON.stringify(c.input)}`));
     const checked = checkEvidence(claim, result.output, { username, repos, fetched });

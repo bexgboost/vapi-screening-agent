@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { Claim } from "./call-report";
 import { fileUrl, findRepo, type Fetched, type Repo } from "./github";
 
@@ -5,7 +6,8 @@ export const VERDICTS = ["Verified", "Partly verified", "Can't verify from publi
 export type Verdict = (typeof VERDICTS)[number];
 const CANT: Verdict = "Can't verify from public GitHub";
 
-export type ModelVerdict = { verdict: Verdict; repo: string | null; path: string | null; summary: string };
+export const ModelVerdict = z.object({ verdict: z.enum(VERDICTS), repo: z.string().nullable(), path: z.string().nullable(), summary: z.string() });
+export type ModelVerdict = z.infer<typeof ModelVerdict>;
 export type CheckedClaim = { claim: Claim; verdict: Verdict; evidenceUrl: string | null; note: string; toolCalls: string[] };
 
 const DEPENDENCY_FILE =
@@ -23,13 +25,9 @@ const importsIt = (content: string, name: string) =>
 
 // The main language that the most own (non-fork) repos share, in lower case.
 function topLanguage(repos: Repo[]): string | null {
-  const counts = new Map<string, number>();
-  for (const r of repos) {
-    if (r.fork || !r.language) continue;
-    const l = r.language.toLowerCase();
-    counts.set(l, (counts.get(l) ?? 0) + 1);
-  }
-  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const languages = repos.filter((r) => !r.fork && r.language).map((r) => r.language!.toLowerCase());
+  const count = (language: string) => languages.filter((l) => l === language).length;
+  return languages.sort((a, b) => count(b) - count(a))[0] ?? null;
 }
 
 function strongEvidence(claim: Claim, repo: Repo, repos: Repo[], path: string, content: string): string | null {

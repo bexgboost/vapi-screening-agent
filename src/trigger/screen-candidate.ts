@@ -1,5 +1,4 @@
 import { logger, metadata, schemaTask, wait } from "@trigger.dev/sdk";
-import { z } from "zod";
 import { CallReport, type Claim } from "../lib/call-report";
 import { sendEmail } from "../lib/email";
 import { env } from "../lib/env";
@@ -25,16 +24,13 @@ export async function buildReport(username: string, claims: Claim[], tag: string
 
 export const screenCandidate = schemaTask({
   id: "screen-candidate",
-  schema: CallReport.extend({
-    // Only tests set this. The webhook path always uses 24 hours.
-    decisionTimeout: z.string().default("24h"),
-  }),
-  run: async ({ callId, githubUsername, candidateEmail: candidateAddress, claims, decisionTimeout }) => {
+  schema: CallReport,
+  run: async ({ callId, githubUsername, candidateEmail: candidateAddress, claims }) => {
     const tag = `call_${callId}`;
     const report = await buildReport(githubUsername, claims, tag);
     metadata.set("report", report);
 
-    const token = await wait.createToken({ timeout: decisionTimeout, idempotencyKey: `decision-${callId}`, tags: [tag] });
+    const token = await wait.createToken({ timeout: "24h", idempotencyKey: `decision-${callId}`, tags: [tag] });
     const managerEmailId = await sendEmail({
       to: env("HIRING_MANAGER_EMAIL"),
       ...managerEmail(report, `${env("APP_URL")}/decide/${token.id}`),

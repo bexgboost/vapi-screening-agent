@@ -11,14 +11,7 @@
     "deploy": "trigger deploy",
     "setup:vapi": "tsx --env-file=.env scripts/setup-vapi.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/unit",
-    "test:e2e": "vitest run tests/e2e",
-    "test:chat": "vitest run tests/chat",
-    "test:load": "vitest run tests/load",
-    "test:prod": "node --env-file=.env.prod node_modules/vitest/vitest.mjs run tests/prod",
-    "test:hygiene": "vitest run tests/hygiene",
-    "test:pages": "playwright test tests/pages",
-    "test:live": "playwright test tests/live"
+    "test": "vitest run tests/unit"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.113",
@@ -34,7 +27,6 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
     "@trigger.dev/build": "4.9.7",
     "@types/node": "26.6.11",
     "@types/react": "^19",

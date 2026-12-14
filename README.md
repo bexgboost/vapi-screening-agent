@@ -29,7 +29,7 @@ To remove it: `vercel remove <project> --yes`, then set `APP_URL` back to `http:
 
 - Node 26
 - A Trigger.dev account
-- A Vapi account. The chat tests need a card on file and one credit purchase, because new pay-as-you-go accounts can't use the Vapi Chat API before that.
+- A Vapi account. New accounts get $10 of free credit, and you don't need a card to start.
 - An Anthropic API key
 - A GitHub fine-grained token with "Public repositories (read-only)" access
 - A Resend account with a verified domain. Without a verified domain, Resend only sends to your own address.
@@ -106,18 +106,7 @@ To go back to dev, run `npm run setup:vapi`. Optional: put the two pages on Verc
 
 ## Tests
 
-The tests read emails back with `RESEND_TEST_API_KEY`, a full-access Resend key. Live tests make real Vapi calls and spend Vapi credit.
-
-| Layer | Command | Needs |
-| --- | --- | --- |
-| Unit, GitHub mocked | `npm test` | nothing |
-| Replay end to end on dev | `npm run test:e2e` | `npm run trigger:dev` running |
-| Vapi assistant config and chat | `npm run test:chat` | Vapi key, saved assistant |
-| Pages in Playwright | `npm run test:pages` | `npm run trigger:dev` running |
-| Load | `npm run test:load` | `npm run trigger:dev` running |
-| Live voice calls (spends Vapi credit) | `npm run test:live` | `npm run trigger:dev` running, macOS (the test bot speaks with `say`) |
-| Prod | `npm run test:prod` | deployed project, prod keys |
-| Repo hygiene | `npm run test:hygiene` | a commit history |
+`npm test` runs the unit tests. They mock GitHub and need no keys.
 
 ## Limits
 

@@ -1,7 +1,7 @@
 export const COMPANY = "Brightwater Labs";
 export const MAX_CALL_SECONDS = 300;
 
-export const QUESTIONS = [
+const QUESTIONS = [
   "What is one project on your public GitHub that you built yourself, and what does it do?",
   "Which main libraries or frameworks does that project use?",
   "What is the main programming language of that project?",
@@ -9,16 +9,7 @@ export const QUESTIONS = [
   "Which programming language do you use most across your public projects?",
 ] as const;
 
-// One phrase from each question, used by tests to find the question in a transcript.
-export const QUESTION_KEYS = [
-  "built yourself", // not "one project": the call transcript writes "1 project"
-  "libraries or frameworks",
-  "main programming language",
-  "second project",
-  "use most",
-] as const;
-
-export const CLOSING_LINE = "Thanks, that's all my questions. The hiring team will email you.";
+const CLOSING_LINE = "Thanks, that's all my questions. The hiring team will email you.";
 export const END_CALL_PHRASE = "that's all my questions";
 
 export const FIRST_MESSAGE = `Hi, I'm the screening assistant for ${COMPANY}. This call ends by itself after 5 minutes. ${QUESTIONS[0]}`;

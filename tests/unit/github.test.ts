@@ -9,7 +9,7 @@ const stubFetch = (respond: (url: string) => Response) => {
   return fetchMock;
 };
 
-it("U1 U2 listPublicRepos reads every page and drops private repos", async () => {
+it("listPublicRepos reads every page and drops private repos", async () => {
   const apiRepo = (i: number) => ({ name: `repo-${i}`, private: i === 7 });
   const fetchMock = stubFetch((url) => {
     const page = Number(new URL(url).searchParams.get("page"));
@@ -21,7 +21,7 @@ it("U1 U2 listPublicRepos reads every page and drops private repos", async () =>
   expect(repos?.find((r) => r.name === "repo-7")).toBeUndefined();
 });
 
-it("U4 refuses repos outside the public list and paths that leave the repo, and records every file it reads", async () => {
+it("makeRepoAccess refuses repos outside the public list and paths that leave the repo, and records every file it reads", async () => {
   const fetchMock = stubFetch(() => new Response("requests==2.32.0\n"));
   const repos = [{ name: "price-tracker", description: null, language: "Python", stars: 3, fork: false, defaultBranch: "main" }];
   const fetched = new Map<string, string>();

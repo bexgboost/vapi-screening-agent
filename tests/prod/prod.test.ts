@@ -1,8 +1,8 @@
-import { runs, wait } from "@trigger.dev/sdk";
+import { wait } from "@trigger.dev/sdk";
 import { expect, it } from "vitest";
 import { fakeCall, finished, postSigned, screenRunId, sleep, waitingFor } from "../e2e/helpers";
 
-it("PR2 Cloud does not bill the run while it waits for the hiring manager", async () => {
+it("Cloud does not bill the run while it waits for the hiring manager", async () => {
   expect(process.env.TRIGGER_SECRET_KEY).toMatch(/^tr_prod_/);
   const call = fakeCall({ githubUsername: "bexgboost", claims: [] });
   expect((await postSigned(call.body)).ok).toBe(true);

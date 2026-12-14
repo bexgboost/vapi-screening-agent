@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const SECRET_NAMES = ["TRIGGER_SECRET_KEY", "VAPI_PRIVATE_KEY", "GITHUB_TOKEN", "RESEND_API_KEY", "ANTHROPIC_API_KEY", "VAPI_WEBHOOK_SECRET"];
 
-test("PG4 no secret value reaches the browser from either page", async ({ page, request, baseURL }) => {
+test("no secret value reaches the browser from either page", async ({ page, request, baseURL }) => {
   const secrets = SECRET_NAMES.map((n) => process.env[n]).filter((v): v is string => !!v && v.length > 8);
   expect(secrets.length).toBe(SECRET_NAMES.length);
   const bodies: string[] = [];

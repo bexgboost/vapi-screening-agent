@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("PG1 shows the 5-minute notice and enables Start only when both fields are filled", async ({ page }) => {
+test("the demo page shows the 5-minute notice and enables Start only when both fields are filled", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText("It ends by itself after 5 minutes.")).toBeVisible();
   const start = page.getByRole("button", { name: "Start screening call" });

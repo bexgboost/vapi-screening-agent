@@ -115,8 +115,11 @@ async function assistantTurnEnds(page: Page, timeoutMs: number, replyMs: number)
   throw new Error("The assistant never finished its turn");
 }
 
-// `nonstop`: talk without pause, to test the 5-minute limit.
-export async function botCall(opts: { email: string; nonstop?: string; maxMs?: number }): Promise<{ callId: string; seconds: number }> {
+export async function botCall(opts: {
+  email: string;
+  monologue?: string; // spoken on a loop with no pause instead of the answers, to test the 5-minute limit
+  maxMs?: number;
+}): Promise<{ callId: string; seconds: number }> {
   const browser = await chromium.launch({
     headless: !process.env.HEADED,
     args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"],
@@ -135,8 +138,8 @@ export async function botCall(opts: { email: string; nonstop?: string; maxMs?: n
     const say = (clip: string) => page.evaluate((c) => (window as unknown as BotWindow).__botSay(c), clip);
     const log = (msg: string) => console.log(`[bot ${((Date.now() - started) / 1000).toFixed(1)} s] ${msg}`);
 
-    if (opts.nonstop) {
-      const [clip] = speak([opts.nonstop]);
+    if (opts.monologue) {
+      const [clip] = speak([opts.monologue]);
       void page.evaluate((c) => (window as unknown as BotWindow).__botLoop(c), clip).catch(() => {});
     } else {
       const clips = speak(ANSWERS);

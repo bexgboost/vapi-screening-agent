@@ -17,7 +17,7 @@ const endedCall = (callId: string) =>
     return call.status === "ended" && call.messages?.length ? call : undefined;
   });
 
-test("LV1 a browser call ends in a claim report and an approval email", async () => {
+test("a browser call ends in a claim report and an approval email", async () => {
   const { callId } = await botCall({ email: `delivered+live-${randomUUID().slice(0, 8)}@resend.dev` });
   // The questions that were asked came in the fixed order.
   const said = ((await endedCall(callId)).messages ?? [])
@@ -36,8 +36,8 @@ test("LV1 a browser call ends in a claim report and an approval email", async ()
   expect((await finished(runId)).output.candidateEmailId).toBeTruthy();
 });
 
-test("LV2 a candidate who never stops talking is cut off at 5 minutes", async () => {
-  const { callId, seconds } = await botCall({ email: `delivered+nonstop-${randomUUID().slice(0, 8)}@resend.dev`, nonstop: MONOLOGUE, maxMs: 360_000 });
+test("a candidate who never stops talking is cut off at 5 minutes", async () => {
+  const { callId, seconds } = await botCall({ email: `delivered+nonstop-${randomUUID().slice(0, 8)}@resend.dev`, monologue: MONOLOGUE, maxMs: 360_000 });
   expect(seconds).toBeLessThanOrEqual(310);
   expect((await endedCall(callId)).endedReason).toBe("exceeded-max-duration");
 });

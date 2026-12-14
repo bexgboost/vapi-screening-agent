@@ -13,10 +13,17 @@ async function startWaitingRun(decisionTimeout?: string) {
   return { runId: handle.id, candidate, tokenId: w.decisionTokenId };
 }
 
-test("PG2 reject once with a reason, then the page shows the decision and the candidate gets one email with the reason", async ({ page }) => {
+test("approve, then the page shows the approval and the run ends with it", async ({ page }) => {
+  const { runId, tokenId } = await startWaitingRun();
+  await page.goto(`/decide/${tokenId}`);
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("Decision already made: Approved")).toBeVisible();
+  expect((await finished(runId)).output.decision).toBe("approve");
+});
+
+test("reject once with a reason, then the page shows the decision and the candidate gets one email with the reason", async ({ page }) => {
   const { runId, candidate, tokenId } = await startWaitingRun();
   await page.goto(`/decide/${tokenId}`);
-  await expect(page.getByRole("button", { name: "Approve" })).toBeVisible();
   await page.getByLabel("Reason").fill("We need more backend work.");
   await page.getByRole("button", { name: "Reject" }).click();
   await expect(page.getByText("Decision already made: Rejected")).toBeVisible();
@@ -31,9 +38,10 @@ test("PG2 reject once with a reason, then the page shows the decision and the ca
   expect(await emailsTo(candidate)).toHaveLength(1);
 });
 
-test("PG3 an expired decision ends the run with no candidate email, and the page says so", async ({ page }) => {
-  const { runId, tokenId } = await startWaitingRun("10s");
+test("an expired decision ends the run with no candidate email, and the page says so", async ({ page }) => {
+  const { runId, candidate, tokenId } = await startWaitingRun("10s");
   expect((await finished(runId)).output).toMatchObject({ decision: "expired", candidateEmailId: null });
+  expect(await emailsTo(candidate)).toHaveLength(0);
   await page.goto(`/decide/${tokenId}`);
   await expect(page.getByText("This decision has expired.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Approve" })).toHaveCount(0);

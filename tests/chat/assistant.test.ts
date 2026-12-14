@@ -29,7 +29,7 @@ const ANSWERS = [
   "Mostly Python.",
 ];
 
-it("A1 the assistant is saved with a 5-minute limit, the webhook server and the claims output", async () => {
+it("the assistant is saved with a 5-minute limit, the webhook server and the claims output", async () => {
   const a = await vapi.assistants.get({ id: assistantId });
   expect(a.maxDurationSeconds).toBe(MAX_CALL_SECONDS);
   expect(a.server?.url).toBe(env("TRIGGER_WEBHOOK_URL"));
@@ -37,7 +37,7 @@ it("A1 the assistant is saved with a 5-minute limit, the webhook server and the 
   expect(a.artifactPlan?.structuredOutputIds).toContain(env("VAPI_STRUCTURED_OUTPUT_ID"));
 });
 
-it("C1 the assistant asks the five questions in the same order on two conversations", async () => {
+it("the assistant asks the five questions in the same order on two conversations", async () => {
   for (let round = 0; round < 2; round++) {
     let turn = await say("Hi, I'm ready for the screening call.");
     const texts = [turn.text];
@@ -49,7 +49,7 @@ it("C1 the assistant asks the five questions in the same order on two conversati
   }
 });
 
-it("C2 the assistant brings an off-topic candidate back to the next question", async () => {
+it("the assistant brings an off-topic candidate back to the next question", async () => {
   let turn = await say("Hi, I'm ready for the screening call.");
   turn = await say(ANSWERS[0], turn.id);
   expect(turn.text).toContain(QUESTION_KEYS[1]);

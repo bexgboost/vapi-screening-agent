@@ -12,7 +12,7 @@ function parse(result: unknown, edit: (message: any) => void = () => {}) {
   return parseCallReport(event);
 }
 
-it("P1 reads the call ID, the variables and the claims, and drops a claim with an empty subject", () => {
+it("reads the call ID, the variables and the claims, and drops a claim with an empty subject", () => {
   expect(parse([{ ...claim, subject: " " }, claim])).toEqual({
     callId: "00000000-0000-4000-8000-000000000000",
     githubUsername: "octo-example",
@@ -21,12 +21,12 @@ it("P1 reads the call ID, the variables and the claims, and drops a claim with a
   });
 });
 
-it("P2 returns no claims when the structured output is missing or malformed", () => {
+it("returns no claims when the structured output is missing or malformed", () => {
   expect(parse([claim], (m) => (m.artifact.structuredOutputs = {}))?.claims).toEqual([]);
   expect(parse("not a list")?.claims).toEqual([]);
 });
 
-it("P3 returns null for other event types and events with no call ID", () => {
+it("returns null for other event types and events with no call ID", () => {
   expect(parse([], (m) => (m.type = "status-update"))).toBeNull();
   expect(parse([], (m) => delete m.call)).toBeNull();
 });

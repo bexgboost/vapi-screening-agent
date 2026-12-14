@@ -1,12 +1,13 @@
 import { runs } from "@trigger.dev/sdk";
 import { expect, it } from "vitest";
-import { CANT, fakeCall, postSigned, runsTagged, screenRunId, sleep, until, waitingFor } from "./helpers";
+import { CANT } from "../../src/lib/verdict";
+import { email, fakeCall, postSigned, runsTagged, screenRunId, sleep, until, waitingFor } from "./helpers";
 
 const python = { kind: "language" as const, project: "", subject: "Python", quote: "I mostly write Python." };
 const rust = { kind: "project" as const, project: "rust-log-parser", subject: "a Rust log parser", quote: "I built rust-log-parser." };
 
 // A cancel stands in for "fails after its retries": the parent sees the same not-ok child result either way.
-it("E6 a claim check that fails still gives a report with 'GitHub check failed'", async () => {
+it("a claim check that fails still gives a report with 'GitHub check failed'", async () => {
   const call = fakeCall({ githubUsername: "bexgboost", claims: [python, rust] });
   await postSigned(call.body);
   const runId = await screenRunId(call.callId);
@@ -21,7 +22,7 @@ it("E6 a claim check that fails still gives a report with 'GitHub check failed'"
   await runs.cancel(runId);
 });
 
-it("E7 starts no run for a bad signature or for another event type", async () => {
+it("starts no run for a bad signature or for another event type", async () => {
   const since = new Date();
   const badSig = fakeCall({ githubUsername: "bexgboost", claims: [python] });
   await postSigned(badSig.body, "not-the-secret");
@@ -33,7 +34,7 @@ it("E7 starts no run for a bad signature or for another event type", async () =>
   expect((await runs.list({ taskIdentifier: "vapi-end-of-call", from: since, limit: 100 })).data).toHaveLength(0);
 });
 
-it("E8 the same report twice, or a changed copy with the same call ID, starts one run", async () => {
+it("the same report twice, or a changed copy with the same call ID, starts one run that emails why nothing was checked", async () => {
   const call = fakeCall({ githubUsername: "bexgboost", claims: [] });
   await postSigned(call.body);
   await postSigned(call.body);
@@ -41,7 +42,8 @@ it("E8 the same report twice, or a changed copy with the same call ID, starts on
   changed.message.timestamp += 1;
   await postSigned(JSON.stringify(changed));
   const runId = await screenRunId(call.callId);
-  await waitingFor(runId, 120_000);
+  const w = await waitingFor(runId, 120_000);
+  expect((await email(w.managerEmailId)).html).toContain("Nothing was checked.</strong> The call gave no project claims to check.");
   await sleep(15_000);
   expect(await runsTagged("screen-candidate", call.tag)).toHaveLength(1);
   await runs.cancel(runId);

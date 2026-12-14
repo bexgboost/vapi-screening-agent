@@ -6,8 +6,6 @@ import type { Claim } from "../../src/lib/call-report";
 import { env } from "../../src/lib/env";
 import type { Report } from "../../src/lib/report";
 
-export const CANT = "Can't verify from public GitHub";
-
 // The app sends with a send-only key. Reading emails back needs a full-access key, used only here.
 const resend = new Resend(env("RESEND_TEST_API_KEY"));
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -45,7 +43,7 @@ export const runsTagged = async (taskIdentifier: string, tag: string) => (await 
 export const screenRunId = (callId: string) =>
   until("screen-candidate run", async () => (await runsTagged("screen-candidate", `call_${callId}`))[0]?.id, 90_000);
 
-export type Waiting = { report: Report; managerEmailId: string; decisionTokenId: string };
+type Waiting = { report: Report; managerEmailId: string; decisionTokenId: string };
 
 // Resolves when the report email is sent and the run waits for the decision.
 export const waitingFor = (runId: string, timeoutMs = 300_000) =>

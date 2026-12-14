@@ -8,7 +8,7 @@ const claims = [
   { kind: "project" as const, project: "rust-log-parser", subject: "a Rust log parser", quote: "I built a Rust log parser." },
 ];
 
-it("L1 four candidates with 30+ public repos each get report emails within 5 minutes, with no rate limit error", async () => {
+it("four candidates with 30+ public repos each get report emails within 5 minutes, with no rate limit error", async () => {
   const calls = Array.from({ length: 4 }, () => fakeCall({ githubUsername: "bexgboost", claims }));
   const start = Date.now();
   await Promise.all(calls.map((c) => postSigned(c.body)));

@@ -2,7 +2,8 @@ import { wait } from "@trigger.dev/sdk";
 import { expect, it } from "vitest";
 import type { Claim } from "../../src/lib/call-report";
 import { env } from "../../src/lib/env";
-import { CANT, email, emailsTo, fakeCall, finished, postSigned, screenRunId, sleep, waitingFor } from "./helpers";
+import { CANT } from "../../src/lib/verdict";
+import { email, emailsTo, fakeCall, finished, postSigned, screenRunId, sleep, waitingFor } from "./helpers";
 
 const C = (kind: Claim["kind"], project: string, subject: string, quote: string): Claim => ({ kind, project, subject, quote });
 
@@ -18,7 +19,7 @@ const CLAIMS = {
 };
 const sentenceCount = (text: string) => text.trim().split(/(?<=[.!?])\s+/).filter(Boolean).length;
 
-it("E1 E2 a replayed call gets a checked claim report, and approving it twice sends one booking email", async () => {
+it("a replayed call gets a checked claim report, and approving it twice sends one booking email", async () => {
   const call = fakeCall({ githubUsername: "bexgboost", claims: Object.values(CLAIMS) });
   expect((await postSigned(call.body)).ok).toBe(true);
   const runId = await screenRunId(call.callId);

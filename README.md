@@ -78,7 +78,7 @@ The demo page and the decision page run on your own machine. Do not put them on 
    ```
 
 2. In the Trigger.dev dashboard, switch to the prod environment. Create an API key that can write environment variables and complete wait tokens. On the prod Webhooks page, copy the `vapi` endpoint URL.
-3. Make `.env.prod` as a copy of `.env`. Set `TRIGGER_SECRET_KEY` and `TRIGGER_WEBHOOK_URL` to the prod values, delete the `VAPI_WEBHOOK_SECRET` line and leave `VAPI_CREDENTIAL_ID` empty. Then generate the prod signing secret. The CLI saves it into `.env.prod` without printing it:
+3. Make `.env.prod` as a copy of `.env`. Set `TRIGGER_SECRET_KEY` and `TRIGGER_WEBHOOK_URL` to the prod values, delete the `VAPI_WEBHOOK_SECRET` line and clear the value of `VAPI_CREDENTIAL_ID`. The copy holds the dev ID, and the setup script makes a new credential only when the value is empty. Then generate the prod signing secret. The CLI saves it into `.env.prod` without printing it:
 
    ```bash
    npx trigger.dev@4.9.7 webhooks generate-secret vapi -e prod -p <your project ref> --to-env VAPI_WEBHOOK_SECRET --to-file .env.prod
